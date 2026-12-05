@@ -20,9 +20,17 @@
 -- 'termguicolors' is deliberately NOT set. Neovim probes the terminal and
 -- enables it when truecolor is available; forcing it on would break exactly
 -- the terminals this scheme was chosen to survive.
--- Audition the alternatives live from the palette ("try another
--- colorscheme"); every one in that list also ships with Neovim. To keep a
--- different one, change this single line.
+-- This is the startup scheme, and the fallback. It applies before lazy.nvim
+-- has loaded anything (this file is required at init.lua:169, lazy.setup()
+-- runs at init.lua:262), so it is what a fresh clone, an offline compute node
+-- or a 16-colour terminal actually gets.
+--
+-- lua/custom/plugins/theme.lua then replaces it during startup with the
+-- scheme named there, if those plugins loaded. Change it THERE, not here --
+-- a third-party scheme named on this line is not on the runtimepath yet and
+-- would error. Audition the alternatives live from the palette ("try another
+-- colorscheme"); that list now includes third-party schemes as well as the
+-- built-ins.
 vim.cmd.colorscheme 'default'
 
 -- Neovim asks the terminal for its background colour at startup and sets
