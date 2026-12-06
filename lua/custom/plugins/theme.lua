@@ -1,9 +1,42 @@
 -- theme.lua — the colorscheme, and the alternatives to audition.
 --
--- CHANGE THIS ONE LINE to keep a different scheme. Names are listed against
--- each plugin below; audition them live first with "Try another colorscheme"
--- in the palette.
-local preferred = 'catppuccin-mocha'
+-- The scheme, per machine.
+--
+-- The default is gruvbox-material because it is the only one here that stays
+-- readable without truecolor: it carries cterm colours on every core highlight
+-- group, where catppuccin, tokyonight and nightfox carry none at all and go
+-- flat grey -- the exact failure options.lua was guarding against. It is a
+-- full truecolor theme as well, so this costs nothing on a good terminal.
+--
+-- Note "is this a cluster" is the wrong question. dd is SITE_KIND=local and is
+-- reached over ssh, so whether truecolor survives is a property of the
+-- connection, not of the machine. Hence an explicit per-machine choice.
+--
+-- To use something else on one machine, add to its sites/<name>.sh:
+--
+--     SITE_COLORSCHEME=catppuccin-mocha
+--
+-- read here from the file, not the environment: SITE_NAME and SITE_KIND are
+-- plain assignments in the site files, never exported (sites/dd.sh:6), so no
+-- SITE_* variable reaches a child process. Reading the file also means this
+-- works however nvim was started, not only from an interactive bash.
+local DEFAULT_SCHEME = 'gruvbox-material'
+
+local function site_colorscheme()
+  local fh = io.open(vim.fn.expand '~/.config/dotfiles/site.sh', 'r')
+  if not fh then return nil end
+  local found
+  for line in fh:lines() do
+    -- SITE_COLORSCHEME=name, tolerating quotes and a trailing comment. Last
+    -- assignment wins, as it would if the shell sourced the file.
+    local v = line:match '^%s*SITE_COLORSCHEME%s*=%s*["\']?([%w%-_.]+)'
+    if v then found = v end
+  end
+  fh:close()
+  return found
+end
+
+local preferred = site_colorscheme() or DEFAULT_SCHEME
 
 -- Why the scheme is applied here and not in lua/options.lua, which is where
 -- the comments there still point:
@@ -48,7 +81,7 @@ vim.api.nvim_create_autocmd('User', {
   desc = 'Apply the preferred colorscheme, falling back to built-in default',
   callback = function()
     if not pcall(vim.cmd.colorscheme, preferred) then
-      vim.notify(string.format("theme: %s is not installed, staying on 'default' (:Lazy sync)", preferred), vim.log.levels.WARN)
+      vim.notify(string.format("theme: %s is not installed, staying on 'default' (:Lazy sync, or fix SITE_COLORSCHEME)", preferred), vim.log.levels.WARN)
     end
   end,
 })
