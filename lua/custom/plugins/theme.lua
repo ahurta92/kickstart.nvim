@@ -94,6 +94,10 @@ return {
   {
     'catppuccin/nvim',
     name = 'catppuccin',
+    -- Current catppuccin sets the 'pumborder' option and errors out on an nvim
+    -- that lacks it (seawulf's older build). Skip it there instead of failing
+    -- at startup; the theme falls back to the default scheme.
+    enabled = vim.fn.exists '&pumborder' == 1,
     lazy = false,
     priority = 900,
     opts = {
